@@ -1,0 +1,15 @@
+{
+  "name": "triride",
+  "version": "1.0.0",
+  "description": "TriRide - Next Gen Ride Booking Static Prototype",
+  "main": "index.js",
+  "scripts": {
+    "start": "serve frontend",
+    "dev": "serve frontend"
+  },
+  "devDependencies": {
+    "serve": "^14.2.1"
+  },
+  "author": "",
+  "license": "ISC"
+}

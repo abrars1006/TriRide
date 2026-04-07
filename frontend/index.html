@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TriRide Chennai - Book Rides</title>
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <style>
+    /* Leaflet Overrides */
+    #map-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 1;
+    }
+
+    /* Modern Hero UI Overlay */
+    .hero-overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 10;
+      pointer-events: none; /* Let clicks pass through except for the card */
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-top: 120px;
+    }
+    
+    .hero-content {
+      margin-bottom: 2rem;
+      text-shadow: 0 2px 4px rgba(255,255,255,0.8); /* Subtle light shadow to pull black text off the background */
+    }
+    .hero-title {
+      font-size: 3.5rem;
+      color: #1a1a1a;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .hero-subtitle {
+      font-size: 1.5rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    /* Widget Alignment */
+    .widget-container {
+      pointer-events: all;
+      width: 100%;
+      max-width: 450px;
+    }
+
+    /* Locations line UI updates */
+    .locations-wrapper { position: relative; }
+    .locations-wrapper::before {
+      content: '';
+      position: absolute;
+      left: 17px; top: 25px; bottom: 25px; width: 2px;
+      background: var(--border); z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Map Background layer -->
+  <div id="map-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar" style="pointer-events: all;">
+    <div class="container navbar-inner">
+      <div class="logo">
+        <i class="fa-solid fa-location-arrow"></i> Tri<span>Ride</span>
+      </div>
+      <div>
+        <span id="user-display" style="margin-right: 1rem; font-weight: 600;"></span>
+        <button id="btn-logout" class="btn btn-outline" style="padding: 0.5rem 1rem; display: none;">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Content Overlay -->
+  <div class="container hero-overlay">
+    
+    <div class="hero-content">
+      <h1 class="hero-title">Book Rides Across<br>Chennai</h1>
+      <div class="hero-subtitle">FAST • AFFORDABLE • RELIABLE</div>
+    </div>
+
+    <!-- Central Booking Card Widget -->
+    <div class="widget-container">
+      <div class="card booking-card shadow-hover" style="border: none;">
+        <h2 style="font-size: 1.5rem; text-align: center; margin-bottom: 1rem;">Get a ride</h2>
+        
+        <div class="locations-wrapper">
+          <div class="input-group" id="pickup-group">
+            <input type="text" id="pickup-input" class="form-control" placeholder="Pickup Location (e.g. Tambaram)" autocomplete="off">
+            <i class="fa-solid fa-circle-dot input-icon" style="color: var(--text); z-index: 2; background: var(--surface-alt);"></i>
+            <div class="autocomplete-suggestions" id="pickup-suggestions"></div>
+          </div>
+
+          <button class="swap-btn" id="swap-btn">
+            <i class="fa-solid fa-arrow-down-up-across-line"></i>
+          </button>
+
+          <div class="input-group" id="drop-group" style="margin-bottom: 0;">
+            <input type="text" id="drop-input" class="form-control" placeholder="Drop Location (e.g. Vandalur)" autocomplete="off">
+            <i class="fa-solid fa-location-pin input-icon" style="color: #ff4d4d; z-index: 2; background: var(--surface-alt);"></i>
+            <div class="autocomplete-suggestions" id="drop-suggestions"></div>
+          </div>
+        </div>
+
+        <!-- Ride Options -->
+        <div id="ride-selection" style="display: none;">
+          <div class="ride-options">
+            <div class="ride-card" data-type="Bike" data-base="30" data-perkm="5" id="card-bike">
+              <div class="ride-card-left">
+                <div class="ride-icon">🏍️</div>
+                <div class="ride-details">
+                  <h4>Bike</h4>
+                  <div class="ride-desc">Fastest ride</div>
+                </div>
+              </div>
+              <div class="ride-price">
+                <div class="amount" id="price-Bike">--</div>
+                <div class="eta" id="eta-Bike">--</div>
+              </div>
+            </div>
+            
+            <div class="ride-card selected" data-type="Auto" data-base="40" data-perkm="10" id="card-auto">
+              <div class="ride-card-left">
+                <div class="ride-icon">🛺</div>
+                <div class="ride-details">
+                  <h4>Auto</h4>
+                  <div class="ride-desc">Affordable ride</div>
+                </div>
+              </div>
+              <div class="ride-price">
+                <div class="amount" id="price-Auto">--</div>
+                <div class="eta" id="eta-Auto">--</div>
+              </div>
+            </div>
+
+            <div class="ride-card" data-type="Car" data-base="60" data-perkm="15" id="card-car">
+              <div class="ride-card-left">
+                <div class="ride-icon">🚗</div>
+                <div class="ride-details">
+                  <h4>Car</h4>
+                  <div class="ride-desc">Comfortable ride</div>
+                </div>
+              </div>
+              <div class="ride-price">
+                <div class="amount" id="price-Car">--</div>
+                <div class="eta" id="eta-Car">--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fare-breakdown">
+            <div class="breakdown-row">
+              <span>Base Fare</span>
+              <span id="breakdown-base">₹0</span>
+            </div>
+            <div class="breakdown-row">
+              <span>Distance Charge</span>
+              <span id="breakdown-dist">₹0</span>
+            </div>
+            <div class="breakdown-total breakdown-row">
+              <span>Total Fare (<span id="dist-km">0</span> km)</span>
+              <span id="total-fare" style="color: var(--accent-hover); font-size: 1.3rem;">₹0</span>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="confirm-btn" style="width: 100%; font-size: 1.2rem; padding: 1rem; margin-top: 1rem;">
+            Book <span id="btn-ride-name">Auto</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- API Logic -->
+  <script src="js/main.js"></script>
+</body>
+</html>

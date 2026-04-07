@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Confirmed !</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background: var(--bg);
+      display: flex;
+      justify-content: center;
+      padding-top: 80px;
+      padding-bottom: 3rem;
+    }
+
+    .confirm-card {
+      width: 100%;
+      max-width: 450px;
+      margin: 0 1.5rem;
+      position: relative;
+    }
+
+    /* Searching Overlay Animation */
+    #searching-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.95);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+    .radar {
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      border: 4px solid var(--accent);
+      position: relative;
+      margin-bottom: 1.5rem;
+      animation: pulse 1.5s infinite ease-out;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    /* Driver Profile */
+    .driver-box {
+      text-align: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+    }
+    .driver-avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      background-size: cover;
+      background-position: center;
+      border: 3px solid var(--accent);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .driver-name {
+      font-size: 1.6rem;
+      margin-bottom: 0.25rem;
+      font-weight: 800;
+    }
+    .driver-meta {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    
+    .vehicle-badge {
+      display: inline-block;
+      padding: 0.4rem 1.2rem;
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', monospace;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .driver-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      justify-content: center;
+    }
+    .action-btn {
+      flex: 1; margin: 0; padding: 0.75rem;
+    }
+
+    /* Status Tracker */
+    .status-tracker {
+      background: rgba(255, 215, 0, 0.1);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .eta-timer {
+      font-size: 2.5rem;
+      font-weight: 800;
+      font-family: var(--font-heading);
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+    .progress-bar-bg {
+      height: 8px;
+      background: rgba(0,0,0,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-bar-fill {
+      position: absolute;
+      left: 0; top: 0; height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 1s linear;
+    }
+
+    /* Details Grid */
+    .trip-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <div class="logo">
+        <i class="fa-solid fa-arrow-left"></i> Tri<span>Ride</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="card confirm-card shadow-soft">
+    
+    <!-- Searching Animation Overlay -->
+    <div id="searching-overlay">
+      <div class="radar"></div>
+      <h3>Finding your driver...</h3>
+      <p style="color: var(--text-muted);">Contacting nearby partners</p>
+    </div>
+
+    <!-- Main Content -->
+    <div style="text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; font-weight: 600;">
+      BOOKING ID: <span id="display-id">--</span>
+    </div>
+
+    <div class="driver-box">
+      <div class="driver-avatar" id="driver-avatar" style="background-image: url('');"></div>
+      <h2 class="driver-name" id="driver-name">--</h2>
+      
+      <div class="driver-meta">
+        <span><i class="fa-solid fa-star" style="color: var(--accent-hover);"></i> <span id="driver-rating">--</span></span>
+        <span><i class="fa-solid fa-car-side"></i> <span id="driver-rides">--</span> Rides</span>
+      </div>
+      
+      <div class="vehicle-badge" id="driver-plate">--</div>
+      
+      <div class="driver-actions">
+        <button class="btn btn-outline action-btn" onclick="openToast('Calling driver...')"><i class="fa-solid fa-phone"></i> Call</button>
+        <button class="btn btn-outline action-btn" onclick="openToast('Opening Chat...')" style="background: var(--text); color: #fff;"><i class="fa-solid fa-comment"></i> Chat</button>
+      </div>
+    </div>
+
+    <div class="status-tracker">
+      <div style="font-weight: 700; color: var(--text-muted); margin-bottom: 1rem; text-transform: uppercase; font-size: 0.85rem;">Driver arriving in</div>
+      <div class="eta-timer" id="eta-timer">00:00</div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="eta-progress"></div>
+      </div>
+    </div>
+
+    <div class="trip-meta">
+      <div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">From</div>
+        <div id="display-pickup">--</div>
+      </div>
+      <div style="text-align: right;">
+        <div style="font-size: 0.8rem; color: var(--text-muted);">To</div>
+        <div id="display-drop">--</div>
+      </div>
+    </div>
+
+    <div class="trip-meta" style="border-top: 1px dashed var(--border); padding-top: 1.5rem;">
+      <div><i class="fa-solid fa-taxi"></i> <span id="display-type">--</span></div>
+      <div style="color: var(--success); font-size: 1.3rem;">₹<span id="display-fare">--</span></div>
+    </div>
+
+    <button class="btn btn-outline" id="btn-cancel" style="width: 100%; color: var(--error); border-color: var(--error);">
+      Cancel Ride
+    </button>
+  </div>
+
+  <script src="js/confirmation.js"></script>
+  <script>
+    function openToast(msg) {
+      alert(msg); // Placeholder for toast since toast class is minimal
+    }
+  </script>
+</body>
+</html>
